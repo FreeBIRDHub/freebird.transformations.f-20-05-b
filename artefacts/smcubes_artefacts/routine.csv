@@ -1,0 +1,138 @@
+ROUTINE_ID,DOCUMENT_URL,ROUTINE_TYPE,MAINTENANCE_AGENCY_ID,NAME,CODE,DESCRIPTION,ALGORITHM,ANNEX,VALID_FROM,VALID_TO
+R_F_20.05.b,,GEN,FREEBIRD,R_F_20.05.b,R_F_20.05.b,Generating F_20.05.b - Geographical breakdown of off-balance sheet items subject to credit risk by residence of the counterparty (b),"Update TableCube
+set
+CNTRY_CD = CNTRY_CD,
+INSTRMNT_TYP_PRDCT = INSTRMNT_TYP_PRDCT,
+PRVSNS_OFF_BLNC_SHT = PRVSNS_OFF_BLNC_SHT;",,2026-03-01,9999-12-31
+R_F_20.05.b_ALL,,GEN,FREEBIRD,R_F_20.05.b_ALL,R_F_20.05.b_ALL,Generating common rules for F_20.05.b - Geographical breakdown of off-balance sheet items subject to credit risk by residence of the counterparty (b),"Update DataPointCube
+select *
+set
+CNTRY_CD = CNTRY_CD
+where
+FNRP_RPRTNG_SCHM in (FNRP_RPRTNG_SCHM_1, FNRP_RPRTNG_SCHM_2)
+-- The following threshold applies: Template 20.XX shall be reported by institutions that exceed the relevant threshold specified in Commission Implementing Regulation (EU) 2024/3117
+and
+ENTTY_RL_TYP in (ENTTY_RL_TYP_28, ENTTY_RL_TYP_36)
+and
+CNTRY_CD <> null;",,2026-03-01,9999-12-31
+R_F_20.05.b_C0030,,GEN,FREEBIRD,R_F_20.05.b_C0030,R_F_20.05.b_C0030,Generating F_20.05.b - Provisions for commitments and guarantees given,"Update DataPointCube
+set
+PRVSNS_OFF_BLNC_SHT = PRVSNS_OFF_BLNC_SHT
+where
+PRVSNS_OFF_BLNC_SHT > 0;",,2026-03-01,9999-12-31
+R_F_20.05.b_R0010,,GEN,FREEBIRD,R_F_20.05.b_R0010,R_F_20.05.b_R0010,Generating F_20.05.b - Loan commitments given,"Update DataPointCube
+set
+INSTRMNT_TYP_PRDCT = TYP_INSTRMNT_910
+where
+(
+INSTRMNT_TYP_PRDCT = TYP_INSTRMNT_1011
+and TYP_CMMTMNT = TYP_CMMTMNT_1
+and INSTRMNT_RL_TYP in (ABSTRCT_INSTRMNT_RL_TYP_501, ABSTRCT_INSTRMNT_RL_TYP_502)
+)
+or
+CRDT_FCLTY_TYP = TYP_CMMTMNT_20 ;",,2026-03-01,9999-12-31
+R_F_20.05.b_R0020,,GEN,FREEBIRD,R_F_20.05.b_R0020,R_F_20.05.b_R0020,Generating F_20.05.b - Financial guarantees given,"Update DataPointCube
+set
+INSTRMNT_TYP_PRDCT = TYP_INSTRMNT_920
+where
+(
+INSTRMNT_TYP_PRDCT in (TYP_INSTRMNT_13, TYP_INSTRMNT_14, TYP_INSTRMNT_6, TYP_INSTRMNT_7, TYP_INSTRMNT_9)
+or
+(
+INSTRMNT_TYP_PRDCT in (TYP_INSTRMNT_5, TYP_INSTRMNT_8, TYP_INSTRMNT_10)
+and TYP_RSK = TYP_RSK_4
+)
+)
+and INSTRMNT_RL_TYP in (ABSTRCT_INSTRMNT_RL_TYP_501, ABSTRCT_INSTRMNT_RL_TYP_502);",,2026-03-01,9999-12-31
+R_F_20.05.b_R0030,,GEN,FREEBIRD,R_F_20.05.b_R0030,R_F_20.05.b_R0030,Generating F_20.05.b - Other commitments given,"Update DataPointCube
+set
+INSTRMNT_TYP_PRDCT =  TYP_INSTRMNT_930
+where
+(
+INSTRMNT_TYP_PRDCT =  TYP_INSTRMNT_1011
+and TYP_CMMTMNT in (TYP_CMMTMNT_6, TYP_CMMTMNT_3, TYP_CMMTMNT_8, TYP_CMMTMNT_2, TYP_CMMTMNT_9, TYP_CMMTMNT_7, TYP_CMMTMNT_5, TYP_CMMTMNT_4)
+and INSTRMNT_RL_TYP in (ABSTRCT_INSTRMNT_RL_TYP_501, ABSTRCT_INSTRMNT_RL_TYP_502)
+)
+or
+CRDT_FCLTY_TYP = TYP_CMMTMNT_21;",,2026-03-01,9999-12-31
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,PRVSNS_OFF_BLNC_SHT,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,"	@lineage(dependencies={""PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT""})
+	def PRVSNS_OFF_BLNC_SHT(self):
+		return self.PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY__INSTRMNT_TYP_PRDCT,,GEN,FREEBIRD,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,INSTRMNT_TYP_PRDCT,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,"	@lineage(dependencies={""INSTRMNT.INSTRMNT_TYP_PRDCT""})
+	def INSTRMNT_TYP_PRDCT(self):
+		return self.INSTRMNT.INSTRMNT_TYP_PRDCT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,PRVSNS_OFF_BLNC_SHT,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,"	@lineage(dependencies={""PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT""})
+	def PRVSNS_OFF_BLNC_SHT(self):
+		return self.PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN__INSTRMNT_TYP_PRDCT,,GEN,FREEBIRD,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,INSTRMNT_TYP_PRDCT,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,"	@lineage(dependencies={""INSTRMNT.INSTRMNT_TYP_PRDCT""})
+	def INSTRMNT_TYP_PRDCT(self):
+		return self.INSTRMNT.INSTRMNT_TYP_PRDCT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,PRVSNS_OFF_BLNC_SHT,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,"	@lineage(dependencies={""PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT""})
+	def PRVSNS_OFF_BLNC_SHT(self):
+		return self.PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY__INSTRMNT_TYP_PRDCT,,GEN,FREEBIRD,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,INSTRMNT_TYP_PRDCT,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,"	@lineage(dependencies={""INSTRMNT.INSTRMNT_TYP_PRDCT""})
+	def INSTRMNT_TYP_PRDCT(self):
+		return self.INSTRMNT.INSTRMNT_TYP_PRDCT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,PRVSNS_OFF_BLNC_SHT,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,"	@lineage(dependencies={""PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT""})
+	def PRVSNS_OFF_BLNC_SHT(self):
+		return self.PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN__INSTRMNT_TYP_PRDCT,,GEN,FREEBIRD,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,INSTRMNT_TYP_PRDCT,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,"	@lineage(dependencies={""INSTRMNT.INSTRMNT_TYP_PRDCT""})
+	def INSTRMNT_TYP_PRDCT(self):
+		return self.INSTRMNT.INSTRMNT_TYP_PRDCT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,PRVSNS_OFF_BLNC_SHT,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,"	@lineage(dependencies={""PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT""})
+	def PRVSNS_OFF_BLNC_SHT(self):
+		return self.PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY__INSTRMNT_TYP_PRDCT,,GEN,FREEBIRD,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,INSTRMNT_TYP_PRDCT,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY slice in report F 20.05.b,"	@lineage(dependencies={""INSTRMNT.INSTRMNT_TYP_PRDCT""})
+	def INSTRMNT_TYP_PRDCT(self):
+		return self.INSTRMNT.INSTRMNT_TYP_PRDCT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,PRVSNS_OFF_BLNC_SHT,Populate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,"	@lineage(dependencies={""PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT""})
+	def PRVSNS_OFF_BLNC_SHT(self):
+		return self.PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT
+",,,
+BIRD_EX_VALUE__F_20.05.b_OL__TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN__INSTRMNT_TYP_PRDCT,,GEN,FREEBIRD,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,INSTRMNT_TYP_PRDCT,Populate Instrument type by product (INSTRMNT_TYP_PRDCT) for the TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN slice in report F 20.05.b,"	@lineage(dependencies={""INSTRMNT.INSTRMNT_TYP_PRDCT""})
+	def INSTRMNT_TYP_PRDCT(self):
+		return self.INSTRMNT.INSTRMNT_TYP_PRDCT
+",,,
+BIRD_EX_AGGREGATE__F_20.05.b_R0010_C0030_OL__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,"Aggregate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for datapoint row 0010, column 0030 (F 20.05.b)",metric_value,"Aggregate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for datapoint row 0010, column 0030 (F 20.05.b)","	@lineage(dependencies={""TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT"", ""TYP_INSTRMNT_910_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT""})
+	def metric_value(self):
+		total = 0
+		# Sum from filtered items collected in calc_referenced_items;
+		# a NULL amount adds nothing, as in SQL's SUM
+		for item in self.F_20_05_b_OLs:
+			value = item.PRVSNS_OFF_BLNC_SHT()
+			if value is not None:
+				total += value
+		return total
+",,,
+BIRD_EX_AGGREGATE__F_20.05.b_R0020_C0030_OL__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,"Aggregate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for datapoint row 0020, column 0030 (F 20.05.b)",metric_value,"Aggregate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for datapoint row 0020, column 0030 (F 20.05.b)","	@lineage(dependencies={""TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT"", ""TYP_INSTRMNT_920_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT""})
+	def metric_value(self):
+		total = 0
+		# Sum from filtered items collected in calc_referenced_items;
+		# a NULL amount adds nothing, as in SQL's SUM
+		for item in self.F_20_05_b_OLs:
+			value = item.PRVSNS_OFF_BLNC_SHT()
+			if value is not None:
+				total += value
+		return total
+",,,
+BIRD_EX_AGGREGATE__F_20.05.b_R0030_C0030_OL__PRVSNS_OFF_BLNC_SHT,,GEN,FREEBIRD,"Aggregate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for datapoint row 0030, column 0030 (F 20.05.b)",metric_value,"Aggregate Provisions associated with off-balance sheet exposures (PRVSNS_OFF_BLNC_SHT) for datapoint row 0030, column 0030 (F 20.05.b)","	@lineage(dependencies={""TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_CRDT_FCLTY.PRVSNS_OFF_BLNC_SHT"", ""TYP_INSTRMNT_930_PRVSNS_ASSCTD_WTH_OFF_BLNC_SHT_ITM_GIVEN.PRVSNS_OFF_BLNC_SHT""})
+	def metric_value(self):
+		total = 0
+		# Sum from filtered items collected in calc_referenced_items;
+		# a NULL amount adds nothing, as in SQL's SUM
+		for item in self.F_20_05_b_OLs:
+			value = item.PRVSNS_OFF_BLNC_SHT()
+			if value is not None:
+				total += value
+		return total
+",,,
